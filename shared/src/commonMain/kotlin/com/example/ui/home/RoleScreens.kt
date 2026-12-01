@@ -28,12 +28,24 @@ private fun RoleScaffold(
 }
 
 @Composable
-fun CiudadanoScreen(usuario: UsuarioDto, onLogout: () -> Unit) = RoleScaffold(
+fun CiudadanoScreen(
+    usuario: UsuarioDto,
+    onLogout: () -> Unit,
+    onCrearReporte: () -> Unit,
+    onMisReportes: () -> Unit
+) = RoleScaffold(
     titulo = "Inicio del ciudadano",
     usuario = usuario,
-    funciones = listOf("Reportar bache o falla de alumbrado", "Ver mis reportes en el mapa", "Consultar estatus"),
+    funciones = listOf("Reportar bache o falla de alumbrado", "Ver mis reportes", "Consultar estatus"),
     onLogout = onLogout,
-    extra = { UbicacionCard() }                          // NUEVO
+    extra = {
+        Button(onClick = onCrearReporte, modifier = Modifier.fillMaxWidth()) {
+            Text("Reportar bache o falla de alumbrado")
+        }
+        OutlinedButton(onClick = onMisReportes, modifier = Modifier.fillMaxWidth()) {
+            Text("Mis reportes")
+        }
+    }
 )
 
 @Composable

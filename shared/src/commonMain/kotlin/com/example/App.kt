@@ -7,6 +7,8 @@ import com.example.domain.Rol
 import com.example.navigation.Screen
 import com.example.ui.home.*
 import com.example.ui.login.LoginScreen
+import com.example.ui.reportes.CrearReporteScreen
+import com.example.ui.reportes.MisReportesScreen
 
 @Composable
 fun App() {
@@ -23,7 +25,20 @@ fun App() {
                         else -> Screen.Ciudadano(usuario)
                     }
                 })
-                is Screen.Ciudadano -> CiudadanoScreen(s.usuario, logout)
+                is Screen.Ciudadano -> CiudadanoScreen(
+                    usuario = s.usuario,
+                    onLogout = logout,
+                    onCrearReporte = { screen = Screen.CrearReporte(s.usuario) },
+                    onMisReportes = { screen = Screen.MisReportes(s.usuario) }
+                )
+                is Screen.CrearReporte -> CrearReporteScreen(
+                    usuario = s.usuario,
+                    onVolver = { screen = Screen.Ciudadano(s.usuario) }
+                )
+                is Screen.MisReportes -> MisReportesScreen(
+                    usuario = s.usuario,
+                    onVolver = { screen = Screen.Ciudadano(s.usuario) }
+                )
                 is Screen.Administrador -> AdministradorScreen(s.usuario, logout)
                 is Screen.Supervisor -> SupervisorScreen(s.usuario, logout)
             }
