@@ -7,4 +7,8 @@ sealed interface Screen {
     data class Ciudadano(val usuario: UsuarioDto) : Screen
     data class Administrador(val usuario: UsuarioDto) : Screen
     data class Supervisor(val usuario: UsuarioDto) : Screen
+
+    data class CrearReporte(val usuario: UsuarioDto) : Screen
+
+    data class MisReportes(val usuario: UsuarioDto) : Screen
 }
