@@ -22,3 +22,6 @@ data class ReporteDto(
     val estatus: String,
     val creadoEn: String
 )
+
+@Serializable
+data class EstatusRequest(val estatus: String)
