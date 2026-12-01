@@ -8,6 +8,7 @@ import com.example.navigation.Screen
 import com.example.ui.home.*
 import com.example.ui.login.LoginScreen
 import com.example.ui.reportes.CrearReporteScreen
+import com.example.ui.reportes.GestionReportesScreen
 import com.example.ui.reportes.MisReportesScreen
 
 @Composable
@@ -39,8 +40,20 @@ fun App() {
                     usuario = s.usuario,
                     onVolver = { screen = Screen.Ciudadano(s.usuario) }
                 )
-                is Screen.Administrador -> AdministradorScreen(s.usuario, logout)
-                is Screen.Supervisor -> SupervisorScreen(s.usuario, logout)
+                is Screen.Administrador -> GestionReportesScreen(
+                    titulo = "Panel de administración",
+                    usuario = s.usuario,
+                    estatusVisibles = null,
+                    estatusPermitidos = listOf("EN_REVISION", "EN_REPARACION", "RESUELTO"),
+                    onLogout = logout
+                )
+                is Screen.Supervisor -> GestionReportesScreen(
+                    titulo = "Vista del supervisor",
+                    usuario = s.usuario,
+                    estatusVisibles = setOf("EN_REPARACION"),
+                    estatusPermitidos = listOf("RESUELTO"),
+                    onLogout = logout
+                )
             }
         }
     }

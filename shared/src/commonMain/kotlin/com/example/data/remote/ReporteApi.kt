@@ -11,6 +11,8 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import com.example.data.model.EstatusRequest
+import io.ktor.client.request.put
 
 class ApiException(mensaje: String) : Exception(mensaje)
 
@@ -35,5 +37,23 @@ class ReporteApi(private val client: HttpClient = ApiClient.http) {
             throw ApiException("No se pudieron cargar los reportes (${respuesta.status.value})")
         }
         return respuesta.body()
+    }
+
+    suspend fun todos(): List<ReporteDto> {
+        val respuesta = client.get("${baseUrl()}/reportes")
+        if (!respuesta.status.isSuccess()) {
+            throw ApiException("No se pudieron cargar los reportes (${respuesta.status.value})")
+        }
+        return respuesta.body()
+    }
+
+    suspend fun cambiarEstatus(id: Int, estatus: String) {
+        val respuesta = client.put("${baseUrl()}/reportes/$id/estatus") {
+            contentType(ContentType.Application.Json)
+            setBody(EstatusRequest(estatus))
+        }
+        if (!respuesta.status.isSuccess()) {
+            throw ApiException("No se pudo cambiar el estatus (${respuesta.status.value})")
+        }
     }
 }
