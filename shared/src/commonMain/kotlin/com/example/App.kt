@@ -16,10 +16,11 @@ import com.example.ui.reportes.CrearReporteScreen
 import com.example.ui.reportes.GestionReportesScreen
 import com.example.ui.reportes.MisReportesScreen
 import com.example.ui.reportes.etiquetaEstatus
+import com.example.ui.theme.TulaVialTheme
 
 @Composable
 fun App() {
-    MaterialTheme {
+    TulaVialTheme {
         Surface {
             var screen by remember { mutableStateOf<Screen>(Screen.Login) }
             val notificador = rememberNotificador()
