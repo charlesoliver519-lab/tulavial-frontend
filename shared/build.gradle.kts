@@ -61,6 +61,7 @@ kotlin {
             implementation(libs.play.services.location)
             implementation("com.google.android.gms:play-services-location:21.3.0")
             implementation("androidx.activity:activity-compose:1.9.3")
+            implementation("org.osmdroid:osmdroid-android:6.1.20")
         }
 
         iosMain.dependencies {

@@ -14,14 +14,14 @@ private fun RoleScaffold(
     usuario: UsuarioDto,
     funciones: List<String>,
     onLogout: () -> Unit,
-    extra: @Composable ColumnScope.() -> Unit = {}      // NUEVO
+    extra: @Composable ColumnScope.() -> Unit = {}
 ) {
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(titulo, style = MaterialTheme.typography.headlineMedium)
         Text("Sesión: ${usuario.nombre} (${usuario.rol})")
         HorizontalDivider()
         funciones.forEach { Text("• $it") }
-        extra()                                          // NUEVO
+        extra()
         Spacer(Modifier.weight(1f))
         OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text("Cerrar sesión") }
     }
@@ -32,7 +32,8 @@ fun CiudadanoScreen(
     usuario: UsuarioDto,
     onLogout: () -> Unit,
     onCrearReporte: () -> Unit,
-    onMisReportes: () -> Unit
+    onMisReportes: () -> Unit,
+    onMapa: () -> Unit
 ) = RoleScaffold(
     titulo = "Inicio del ciudadano",
     usuario = usuario,
@@ -45,21 +46,46 @@ fun CiudadanoScreen(
         OutlinedButton(onClick = onMisReportes, modifier = Modifier.fillMaxWidth()) {
             Text("Mis reportes")
         }
+        OutlinedButton(onClick = onMapa, modifier = Modifier.fillMaxWidth()) {
+            Text("Ver mapa")
+        }
     }
 )
 
 @Composable
-fun AdministradorScreen(usuario: UsuarioDto, onLogout: () -> Unit) = RoleScaffold(
+fun AdministradorScreen(
+    usuario: UsuarioDto,
+    onLogout: () -> Unit,
+    onMapa: (() -> Unit)? = null
+) = RoleScaffold(
     titulo = "Panel administrativo",
     usuario = usuario,
     funciones = listOf("Mapa de calor de reportes", "Priorización de reportes", "Cambiar estatus"),
-    onLogout = onLogout
+    onLogout = onLogout,
+    extra = {
+        if (onMapa != null) {
+            OutlinedButton(onClick = onMapa, modifier = Modifier.fillMaxWidth()) {
+                Text("Ver mapa")
+            }
+        }
+    }
 )
 
 @Composable
-fun SupervisorScreen(usuario: UsuarioDto, onLogout: () -> Unit) = RoleScaffold(
+fun SupervisorScreen(
+    usuario: UsuarioDto,
+    onLogout: () -> Unit,
+    onMapa: (() -> Unit)? = null
+) = RoleScaffold(
     titulo = "Vista del supervisor",
     usuario = usuario,
     funciones = listOf("Reportes asignados a la cuadrilla", "Subir evidencia de reparación"),
-    onLogout = onLogout
+    onLogout = onLogout,
+    extra = {
+        if (onMapa != null) {
+            OutlinedButton(onClick = onMapa, modifier = Modifier.fillMaxWidth()) {
+                Text("Ver mapa")
+            }
+        }
+    }
 )

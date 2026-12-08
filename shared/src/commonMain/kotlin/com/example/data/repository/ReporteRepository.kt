@@ -18,4 +18,8 @@ class ReporteRepository(private val api: ReporteApi = ReporteApi()) {
     suspend fun misReportes(usuarioId: Int) = llamar { api.misReportes(usuarioId) }
     suspend fun todos() = llamar { api.todos() }
     suspend fun cambiarEstatus(id: Int, estatus: String) = llamar { api.cambiarEstatus(id, estatus) }
+
+    suspend fun subirImagen(id: Int, tipo: String, bytes: ByteArray) = llamar { api.subirImagen(id, tipo, bytes) }
+
+    suspend fun imagen(id: Int, tipo: String) = llamar { api.imagen(id, tipo) }
 }

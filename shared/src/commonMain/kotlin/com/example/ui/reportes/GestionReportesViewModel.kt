@@ -33,16 +33,30 @@ class GestionReportesViewModel(
         }
     }
 
-    fun cambiarEstatus(id: Int, nuevo: String) {
+    fun mostrarError(mensaje: String) = _state.update { it.copy(error = mensaje) }
+
+    fun cambiarEstatus(id: Int, nuevo: String, evidencia: ByteArray? = null) {
         viewModelScope.launch {
             _state.update { it.copy(actualizandoId = id, error = null) }
+
+            // Primero se sube la evidencia; si falla, el estatus no cambia
+            if (evidencia != null) {
+                val subida = repository.subirImagen(id, "evidencia", evidencia)
+                if (subida.isFailure) {
+                    _state.update { it.copy(actualizandoId = null, error = subida.exceptionOrNull()?.message) }
+                    return@launch
+                }
+            }
+
             repository.cambiarEstatus(id, nuevo)
                 .onSuccess {
                     _state.update { s ->
                         s.copy(
                             actualizandoId = null,
                             reportes = s.reportes.map { r ->
-                                if (r.id == id) r.copy(estatus = nuevo) else r
+                                if (r.id == id) {
+                                    r.copy(estatus = nuevo, tieneEvidencia = r.tieneEvidencia || evidencia != null)
+                                } else r
                             }
                         )
                     }
