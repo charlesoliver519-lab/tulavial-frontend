@@ -11,4 +11,10 @@ sealed interface Screen {
     data class CrearReporte(val usuario: UsuarioDto) : Screen
 
     data class MisReportes(val usuario: UsuarioDto) : Screen
+
+    data class Mapa(
+        val usuarioId: Int?,
+        val estatusVisibles: Set<String>?,
+        val volverA: Screen
+    ) : Screen
 }

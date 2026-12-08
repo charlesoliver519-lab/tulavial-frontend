@@ -23,11 +23,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.model.ReporteDto
 import com.example.data.model.UsuarioDto
+import com.example.offline.ColaReportes
 
 @Composable
 fun MisReportesScreen(
     usuario: UsuarioDto,
     onVolver: () -> Unit,
+    cola: ColaReportes,
     viewModel: MisReportesViewModel = viewModel { MisReportesViewModel() }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -45,6 +47,15 @@ fun MisReportesScreen(
             Button(onClick = { viewModel.cargar(usuario.id) }, enabled = !state.cargando) {
                 Text("Actualizar")
             }
+        }
+
+        val pendientes by cola.pendientes.collectAsStateWithLifecycle()
+        if (pendientes.isNotEmpty()) {
+            Text(
+                "${pendientes.size} reporte(s) pendiente(s) de envío (se enviarán cuando haya internet)",
+                color = MaterialTheme.colorScheme.tertiary,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
 
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -76,6 +87,7 @@ private fun ReporteCard(reporte: ReporteDto) {
             Text("Estatus: ${etiquetaEstatus(reporte.estatus)}")
             Text("Ubicación: ${reporte.latitud}, ${reporte.longitud}", style = MaterialTheme.typography.bodySmall)
             Text("Fecha: ${reporte.creadoEn.take(10)}", style = MaterialTheme.typography.bodySmall)
+            FotosDelReporte(reporte)
         }
     }
 }

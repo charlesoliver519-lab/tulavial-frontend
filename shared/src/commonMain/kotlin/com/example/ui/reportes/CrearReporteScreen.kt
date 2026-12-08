@@ -25,13 +25,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.model.UsuarioDto
+import com.example.offline.ColaReportes
 import com.example.sensors.location.UbicacionEstado
 import com.example.sensors.location.rememberSolicitarUbicacion
+import com.example.sensors.camera.FotoEstado
+import com.example.sensors.camera.rememberTomarFoto
 
 @Composable
 fun CrearReporteScreen(
     usuario: UsuarioDto,
     onVolver: () -> Unit,
+    cola: ColaReportes,
     viewModel: CrearReporteViewModel = viewModel { CrearReporteViewModel() }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -45,6 +49,15 @@ fun CrearReporteScreen(
                 viewModel.onErrorUbicacion("Permiso de ubicación denegado. Actívalo en Ajustes del teléfono.")
             is UbicacionEstado.Error -> viewModel.onErrorUbicacion(estado.mensaje)
             else -> Unit
+        }
+    }
+
+    val tomarFoto = rememberTomarFoto { estado ->
+        when (estado) {
+            is FotoEstado.Tomada -> viewModel.onFoto(estado.bytes)
+            FotoEstado.PermisoDenegado ->
+                viewModel.onErrorFoto("Permiso de cámara denegado. Actívalo en Ajustes del teléfono.")
+            is FotoEstado.Error -> viewModel.onErrorFoto(estado.mensaje)
         }
     }
 
@@ -89,11 +102,25 @@ fun CrearReporteScreen(
             }
         }
 
+        Text("Foto (opcional)", style = MaterialTheme.typography.titleMedium)
+        val foto = state.foto
+        if (foto != null) {
+            ImagenDeBytes(foto, "Foto del reporte")
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = tomarFoto) {
+                Text(if (foto == null) "Tomar foto" else "Repetir foto")
+            }
+            if (foto != null) {
+                OutlinedButton(onClick = { viewModel.quitarFoto() }) { Text("Quitar") }
+            }
+        }
+
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.mensajeExito?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
 
         Button(
-            onClick = { viewModel.enviar(usuario.id) },
+            onClick = { viewModel.enviar(usuario.id, cola) },
             enabled = !state.enviando,
             modifier = Modifier.fillMaxWidth()
         ) {

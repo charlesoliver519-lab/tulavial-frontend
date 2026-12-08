@@ -56,4 +56,22 @@ class ReporteApi(private val client: HttpClient = ApiClient.http) {
             throw ApiException("No se pudo cambiar el estatus (${respuesta.status.value})")
         }
     }
+
+    suspend fun subirImagen(id: Int, tipo: String, bytes: ByteArray) {
+        val respuesta = client.post("${baseUrl()}/reportes/$id/$tipo") {
+            contentType(ContentType.Image.JPEG)
+            setBody(bytes)
+        }
+        if (!respuesta.status.isSuccess()) {
+            throw ApiException("No se pudo subir la imagen (${respuesta.status.value})")
+        }
+    }
+
+    suspend fun imagen(id: Int, tipo: String): ByteArray {
+        val respuesta = client.get("${baseUrl()}/reportes/$id/$tipo")
+        if (!respuesta.status.isSuccess()) {
+            throw ApiException("No se pudo cargar la imagen (${respuesta.status.value})")
+        }
+        return respuesta.body()
+    }
 }
